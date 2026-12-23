@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THE LAST SIGNAL</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ===== Opening screen ===== -->
+<section id="startScreen" class="screen">
+  <canvas id="startCanvas" width="1200" height="675" aria-hidden="true"></canvas>
+  <div class="start-content">
+    <p class="system-label">ORION RESEARCH FACILITY · DISTRESS ALERT RECEIVED</p>
+    <h1>THE LAST SIGNAL</h1>
+    <p class="subtitle">Three systems. One final signal.</p>
+    <div class="row center">
+      <button id="btnStart" class="btn primary">Start Game</button>
+      <button id="btnHow" class="btn">How to Play</button>
+      <button id="btnCredits" class="btn">Credits</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Game screen ===== -->
+<section id="gameScreen" class="screen hidden">
+  <header id="topbar">
+    <span class="logo"><i class="mark"></i>THE LAST SIGNAL</span>
+    <span id="roomName">CONTROL ROOM</span>
+    <span id="timer" role="timer" aria-label="Time remaining">12:00</span>
+    <span id="relays" aria-live="polite"></span>
+    <button id="btnPause" class="btn small">Pause</button>
+  </header>
+  <main id="playArea">
+    <div id="stage">
+      <canvas id="roomCanvas" width="960" height="540">Your browser does not support HTML5 Canvas.</canvas>
+      <div id="hotspots"></div>
+    </div>
+    <aside id="side">
+      <div class="card">
+        <h2>OBJECTIVE</h2>
+        <p id="objective" aria-live="polite"></p>
+      </div>
+      <div class="card">
+        <h2>EVIDENCE / INVENTORY</h2>
+        <div id="inventory"></div>
+      </div>
+      <div class="row">
+        <button id="btnHint" class="btn amber">Hint (3) [H]</button>
+        <button id="btnBack" class="btn">Control Room</button>
+      </div>
+    </aside>
+  </main>
+</section>
+
+<!-- ===== Ending screen ===== -->
+<section id="endScreen" class="screen hidden">
+  <canvas id="endCanvas" width="960" height="540" aria-hidden="true"></canvas>
+  <div class="end-content">
+    <h1>SIGNAL RESTORED — FACILITY SECURE.</h1>
+    <p id="endStats"></p>
+    <button id="btnEndRestart" class="btn primary">Restart</button>
+    <p class="muted">Created for Interactive Devices.</p>
+  </div>
+</section>
+
+<!-- ===== Inspection / puzzle overlay ===== -->
+<div id="overlay" class="overlay hidden">
+  <div id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <header>
+      <h2 id="modalTitle"></h2>
+      <div class="row">
+        <button id="btnModalPause" class="btn small">Pause</button>
+        <button id="btnClose" class="btn small">Close [Esc]</button>
+      </div>
+    </header>
+
+    <div id="inspectBody"></div>
+
+    <div id="archiveBody" class="hidden">
+      <p>Enter the three-symbol sequence, then confirm with the button or <b>Enter</b>.</p>
+      <div id="slots" aria-live="polite"></div>
+      <div class="row center">
+        <button class="btn symbol" data-symbol="SQUARE"><i class="sq"></i>SQUARE</button>
+        <button class="btn symbol" data-symbol="CIRCLE"><i class="ci"></i>CIRCLE</button>
+        <button class="btn symbol" data-symbol="TRIANGLE"><i class="tr"></i>TRIANGLE</button>
+      </div>
+      <div class="row center">
+        <button id="btnSeqReset" class="btn">Reset Puzzle</button>
+        <button id="btnSeqConfirm" class="btn primary">Confirm [Enter]</button>
+      </div>
+      <p id="archiveMsg" class="status" aria-live="polite"></p>
+    </div>
+
+    <div id="glBody" class="hidden">
+      <p id="glHelp"></p>
+      <div class="gl-layout">
+        <div id="glWrap">
+          <canvas id="glCanvas" width="600" height="600"></canvas>
+          <canvas id="glLabels" width="600" height="600" aria-label="Geometry puzzle view"></canvas>
+        </div>
+        <div id="glControls">
+          <div id="calControls">
+            <div class="row">
+              <button class="btn vertex" data-vertex="A">Vertex A [1]</button>
+              <button class="btn vertex" data-vertex="B">Vertex B [2]</button>
+              <button class="btn vertex" data-vertex="C">Vertex C [3]</button>
+            </div>
+            <div class="pad">
+              <button class="btn" data-action="up" aria-label="Move up">▲</button>
+              <button class="btn" data-action="left" aria-label="Move left">◀</button>
+              <button class="btn" data-action="down" aria-label="Move down">▼</button>
+              <button class="btn" data-action="right" aria-label="Move right">▶</button>
+            </div>
+          </div>
+          <div id="coreControls">
+            <h3>MODULE 1 · SQUARE · arrow keys</h3>
+            <div class="pad">
+              <button class="btn" data-action="up" aria-label="Move square up">▲</button>
+              <button class="btn" data-action="left" aria-label="Move square left">◀</button>
+              <button class="btn" data-action="down" aria-label="Move square down">▼</button>
+              <button class="btn" data-action="right" aria-label="Move square right">▶</button>
+            </div>
+            <h3>MODULE 2 · TRIANGLE · A / D</h3>
+            <div class="row">
+              <button class="btn" data-action="rotL">⟲ Rotate left [A]</button>
+              <button class="btn" data-action="rotR">Rotate right [D] ⟳</button>
+            </div>
+            <h3>MODULE 3 · CIRCLE · W / S</h3>
+            <div class="row">
+              <button class="btn" data-action="grow">Scale up [W]</button>
+              <button class="btn" data-action="shrink">Scale down [S]</button>
+            </div>
+          </div>
+          <ul id="glStatus" aria-live="polite"></ul>
+          <div class="row">
+            <button id="btnGlReset" class="btn">Reset Puzzle</button>
+            <button id="btnGlSubmit" class="btn primary" disabled></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Pause menu ===== -->
+<div id="pauseMenu" class="overlay hidden">
+  <div class="menu" role="dialog" aria-modal="true" aria-label="Paused">
+    <h2>PAUSED</h2>
+    <button id="btnResume" class="btn primary">Resume</button>
+    <button id="btnRestartRoom" class="btn">Restart Room</button>
+    <button id="btnRestartGame" class="btn">Restart Game</button>
+    <button id="btnPauseHow" class="btn">How to Play</button>
+    <button id="btnMute" class="btn">Mute Sound</button>
+  </div>
+</div>
+
+<!-- ===== Info / story / Signal Lost dialog ===== -->
+<div id="info" class="overlay hidden">
+  <div class="menu" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+    <h2 id="infoTitle"></h2>
+    <div id="infoText"></div>
+    <button id="btnInfoOk" class="btn primary">Continue</button>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="assertive"></div>
+
+<script src="js/gameState.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/shaders.js"></script>
+<script src="js/webglRenderer.js"></script>
+<script src="js/canvasRenderer.js"></script>
+<script src="js/puzzles.js"></script>
+<script src="js/gameFlow.js"></script>
+<script src="js/input.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
